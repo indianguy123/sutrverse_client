@@ -1,0 +1,108 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    @apply bg-primary/30 text-foreground;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-background;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/40;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-card/80 backdrop-blur-xl border border-border/50 rounded-lg;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent;
+  }
+
+  .btn-primary {
+    @apply bg-primary text-primary-foreground px-6 py-2.5 rounded-md font-medium 
+           transition-all duration-200 hover:bg-primary-hover active:scale-[0.97] 
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply bg-secondary text-secondary-foreground px-6 py-2.5 rounded-md font-medium 
+           transition-all duration-200 hover:bg-secondary-hover active:scale-[0.97]
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-ghost {
+    @apply text-foreground px-4 py-2 rounded-md font-medium transition-all duration-200 
+           hover:bg-secondary active:scale-[0.97];
+  }
+
+  .input-field {
+    @apply w-full bg-secondary border border-border rounded-md px-4 py-2.5 text-foreground 
+           placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-ring/50 
+           focus:border-transparent transition-all duration-200;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .badge-confirmed {
+    @apply badge bg-primary/20 text-primary;
+  }
+
+  .badge-completed {
+    @apply badge bg-success/20 text-success;
+  }
+
+  .badge-cancelled {
+    @apply badge bg-destructive/20 text-destructive;
+  }
+
+  .badge-noshow {
+    @apply badge bg-accent/20 text-accent;
+  }
+
+  .skeleton {
+    @apply bg-gradient-to-r from-secondary via-border to-secondary bg-[length:200%_100%] animate-shimmer rounded-md;
+  }
+
+  .page-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8;
+  }
+
+  .section-title {
+    @apply font-display text-2xl sm:text-3xl font-semibold text-foreground;
+  }
+
+  .card-hover {
+    @apply transition-all duration-300 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5;
+  }
+}
