@@ -8,8 +8,6 @@ interface PhotoUploadProps {
   onUpload: (url: string) => void;
 }
 
-const CLOUD_NAME = 'demo'; // Replace with actual cloud name
-
 export function PhotoUpload({ currentUrl, onUpload }: PhotoUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<string | undefined>(currentUrl);
@@ -24,16 +22,21 @@ export function PhotoUpload({ currentUrl, onUpload }: PhotoUploadProps) {
     try {
       const form = new FormData();
       form.append('file', file);
-      form.append('upload_preset', 'salon_stylists');
 
-      const res = await fetch(
-        `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
-        { method: 'POST', body: form }
-      );
+      const token = localStorage.getItem('token');
+      const res = await fetch('/api/owner/upload', {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: form,
+      });
 
       if (!res.ok) throw new Error('Upload failed');
-      const { secure_url } = await res.json();
-      onUpload(secure_url);
+      const { data } = await res.json();
+      if (data?.secure_url) {
+        onUpload(data.secure_url);
+      } else {
+        throw new Error('Upload failed — no url returned');
+      }
     } catch {
       setPreview(currentUrl);
     } finally {
