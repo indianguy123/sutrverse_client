@@ -24,7 +24,8 @@ export function PhotoUpload({ currentUrl, onUpload }: PhotoUploadProps) {
       form.append('file', file);
 
       const token = localStorage.getItem('token');
-      const res = await fetch('/api/owner/upload', {
+      const API_BASE = import.meta.env.VITE_API_URL || '/api';
+      const res = await fetch(`${API_BASE}/owner/upload`, {
         method: 'POST',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         body: form,
