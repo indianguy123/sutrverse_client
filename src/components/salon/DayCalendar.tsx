@@ -19,7 +19,7 @@ interface DayCalendarProps {
 
 const HOUR_START = 8;
 const HOUR_END = 20;
-const HOUR_HEIGHT = 64; // px per hour
+const HOUR_HEIGHT = 120; // Increased px per hour to provide enough space for text
 
 export function DayCalendar({ appointments, date }: DayCalendarProps) {
   const hours = Array.from({ length: HOUR_END - HOUR_START }, (_, i) => i + HOUR_START);
@@ -34,7 +34,7 @@ export function DayCalendar({ appointments, date }: DayCalendarProps) {
     const s = dayjs(start);
     const e = dayjs(end);
     const durationHours = e.diff(s, 'minute') / 60;
-    return durationHours * HOUR_HEIGHT;
+    return Math.max(durationHours * HOUR_HEIGHT - 2, 28); // subtract 2px to leave a visual gap between adjacent blocks
   };
 
   const statusColors: Record<string, string> = {

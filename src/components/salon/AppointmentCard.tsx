@@ -1,6 +1,7 @@
 import { cn } from '@/lib/utils';
 import { formatLocalTime, formatLocalDate } from '@/lib/time';
 import { Clock, User, Phone, Scissors, MoreVertical } from 'lucide-react';
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 
 interface AppointmentCardProps {
   id: string;
@@ -25,6 +26,7 @@ const statusConfig = {
 };
 
 export function AppointmentCard({
+  id,
   customerName,
   customerPhone,
   service,
@@ -35,24 +37,25 @@ export function AppointmentCard({
   stylistName,
   showDate,
   compact,
+  onStatusChange,
 }: AppointmentCardProps) {
   const statusInfo = statusConfig[status];
 
   if (compact) {
     return (
       <div className="flex items-center justify-between py-3 px-4 bg-secondary/50 rounded-lg">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+        <div className="flex items-center gap-3 min-w-0 flex-1 mr-4">
+          <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
             <User size={14} className="text-primary" />
           </div>
-          <div>
-            <p className="text-sm font-medium text-foreground">{customerName}</p>
-            <p className="text-xs text-muted-foreground">{service}</p>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-foreground truncate">{customerName}</p>
+            <p className="text-xs text-muted-foreground truncate">{service}</p>
           </div>
         </div>
-        <div className="text-right">
+        <div className="text-right shrink-0">
           <p className="text-sm font-medium text-foreground">{formatLocalTime(startTime)}</p>
-          {stylistName && <p className="text-xs text-muted-foreground">{stylistName}</p>}
+          {stylistName && <p className="text-xs text-muted-foreground truncate max-w-[80px]">{stylistName}</p>}
         </div>
       </div>
     );
@@ -67,9 +70,29 @@ export function AppointmentCard({
             <span className="badge bg-accent/20 text-accent">Walk-in</span>
           )}
         </div>
-        <button className="btn-ghost p-1">
-          <MoreVertical size={14} className="text-muted-foreground" />
-        </button>
+        {onStatusChange && status === 'CONFIRMED' ? (
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger asChild>
+              <button className="btn-ghost p-1 rounded-full hover:bg-muted/50 transition-colors">
+                <MoreVertical size={14} className="text-muted-foreground" />
+              </button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content className="min-w-[160px] bg-background border border-border rounded-md p-1 shadow-md z-50 animate-in fade-in zoom-in-95" align="end" sideOffset={5}>
+                <DropdownMenu.Item 
+                  className="text-sm px-2 py-1.5 outline-none cursor-pointer rounded-sm hover:bg-destructive/10 text-destructive focus:bg-destructive/10 transition-colors flex items-center"
+                  onSelect={(e) => { e.preventDefault(); onStatusChange(id, 'CANCELLED'); }}
+                >
+                  Cancel Appointment
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+        ) : (
+          <button className="btn-ghost p-1" disabled>
+            <MoreVertical size={14} className="text-muted-foreground opacity-30" />
+          </button>
+        )}
       </div>
 
       <div className="space-y-2">

@@ -90,7 +90,7 @@ export default function HoursPage() {
             </label>
 
             {!h.isClosed && (
-              <div className="flex items-center gap-2 flex-1">
+              <div className="flex items-center gap-2 flex-1 min-w-[200px] sm:min-w-0">
                 <input
                   type="time"
                   value={h.openTime}

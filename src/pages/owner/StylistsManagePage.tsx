@@ -83,7 +83,7 @@ export default function StylistsManagePage() {
 
   return (
     <div className="page-container">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:justify-between mb-6">
         <h1 className="section-title">Stylists</h1>
         <button onClick={openAdd} className="btn-primary inline-flex items-center gap-2 text-sm">
           <Plus size={16} /> Add Stylist

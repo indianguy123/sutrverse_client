@@ -71,14 +71,14 @@ export function SlotPicker({
           </div>
         </div>
 
-        <div className="grid grid-cols-7 gap-2">
+        <div className="grid grid-cols-7 gap-1 sm:gap-2">
           {days.map((day) => (
             <button
               key={day.date}
               onClick={() => !day.isPast && onDateChange(day.date)}
               disabled={day.isPast}
               className={cn(
-                'flex flex-col items-center py-3 px-2 rounded-lg transition-all duration-200 text-center',
+                'flex flex-col items-center py-2 px-1 sm:py-3 sm:px-2 rounded-lg transition-all duration-200 text-center',
                 day.date === selectedDate
                   ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
                   : day.isPast
@@ -88,7 +88,7 @@ export function SlotPicker({
               )}
             >
               <span className="text-[10px] uppercase tracking-wider opacity-70">{day.dayName}</span>
-              <span className="text-lg font-semibold">{day.dayNum}</span>
+              <span className="text-base sm:text-lg font-semibold">{day.dayNum}</span>
               <span className="text-[10px] opacity-60">{day.monthName}</span>
             </button>
           ))}

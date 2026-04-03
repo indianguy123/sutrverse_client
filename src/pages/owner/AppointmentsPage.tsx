@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { fetcher } from '@/lib/api';
+import { fetcher, apiFetch } from '@/lib/api';
 import { AppointmentCard } from '@/components/salon/AppointmentCard';
 
 interface PaginatedData {
@@ -19,6 +19,34 @@ export default function OwnerAppointmentsPage() {
       .catch(console.error)
       .finally(() => setLoading(false));
   }, [page]);
+
+  const handleStatusChange = async (id: string, status: string) => {
+    try {
+      if (status === 'CANCELLED') {
+        const confirmCancel = window.confirm('Are you sure you want to cancel this appointment?');
+        if (!confirmCancel) return;
+      }
+
+      const res = await apiFetch(`/owner/appointments/${id}/cancel`, {
+        method: 'PATCH',
+      });
+
+      if (res.error) throw new Error(res.error);
+
+      setData((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          appointments: prev.appointments.map((a) =>
+            a.id === id ? { ...a, status } : a
+          ),
+        };
+      });
+    } catch (err) {
+      console.error('Failed to change status:', err);
+      alert('Failed to cancel appointment. Please try again.');
+    }
+  };
 
   return (
     <div className="page-container">
@@ -47,6 +75,7 @@ export default function OwnerAppointmentsPage() {
                 {...appt}
                 stylistName={appt.stylist?.name}
                 showDate
+                onStatusChange={handleStatusChange}
               />
             ))}
           </div>

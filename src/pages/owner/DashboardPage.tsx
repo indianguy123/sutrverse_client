@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, DollarSign, Users, TrendingUp, Loader2 } from 'lucide-react';
-import { fetcher } from '@/lib/api';
+import { Calendar, DollarSign, Users, TrendingUp, Loader2, Download } from 'lucide-react';
+import * as XLSX from 'xlsx';
+import { apiFetch, fetcher } from '@/lib/api';
 import { AppointmentCard } from '@/components/salon/AppointmentCard';
 import { WeeklyHeatmap } from '@/components/salon/WeeklyHeatmap';
+import { EarningsChart } from '@/components/salon/EarningsChart';
 import { formatLocalTime, formatLocalDate } from '@/lib/time';
 
 interface DashboardData {
@@ -17,6 +19,7 @@ interface DashboardData {
   todayAppointments: any[];
   upcoming: any[];
   heatmap: Record<string, Record<number, number>>;
+  dailyRevenue: { name: string; total: number }[];
   timezone: string;
 }
 
@@ -40,6 +43,33 @@ const KPICard = ({ icon: Icon, label, value, trend }: { icon: any; label: string
 export default function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const res = await apiFetch<any>('/owner/export-data');
+      if (res.data) {
+        const { stylists, upcomingBookings, revenues } = res.data;
+
+        const wb = XLSX.utils.book_new();
+
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(revenues), 'Revenues');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(upcomingBookings), 'Upcoming Bookings');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(stylists), 'Stylists');
+
+        const dateStr = formatLocalDate(new Date().toISOString(), 'YYYY-MM-DD');
+        XLSX.writeFile(wb, `LuxeStudio_Report_${dateStr}.xlsx`);
+      } else {
+        alert(res.error || 'Failed to export data');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Error exporting data');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   useEffect(() => {
     fetcher<DashboardData>('/owner/dashboard')
@@ -51,7 +81,7 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div className="page-container space-y-6">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="glass-card p-5 space-y-3">
               <div className="skeleton w-10 h-10 rounded-lg" />
@@ -75,45 +105,62 @@ export default function DashboardPage() {
 
   return (
     <div className="page-container space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="section-title">Dashboard</h1>
-        <p className="text-sm text-muted-foreground">{data.timezone}</p>
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
+          <h1 className="section-title">Dashboard</h1>
+          <p className="text-sm text-muted-foreground">{data.timezone}</p>
+        </div>
+        <button 
+          onClick={handleExport}
+          disabled={exporting}
+          className="btn-secondary text-sm flex items-center justify-center gap-2"
+        >
+          {exporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+          <span className="hidden sm:inline">Export Data</span>
+        </button>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KPICard icon={Calendar} label="Today's Bookings" value={data.kpis.todayBookings.toString()} />
         <KPICard icon={DollarSign} label="Weekly Revenue" value={`₹${Number(data.kpis.weeklyRevenue).toLocaleString()}`} />
         <KPICard icon={TrendingUp} label="Completed This Week" value={data.kpis.weeklyCompleted.toString()} />
         <KPICard icon={Users} label="Active Stylists" value={data.kpis.activeStylists.toString()} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Upcoming */}
-        <div className="glass-card p-5">
-          <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-4">Upcoming</h3>
-          {data.upcoming.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-8">No upcoming appointments</p>
-          ) : (
-            <div className="space-y-2">
-              {data.upcoming.map((appt: any) => (
-                <AppointmentCard
-                  key={appt.id}
-                  {...appt}
-                  stylistName={appt.stylist?.name}
-                  compact
-                />
-              ))}
-            </div>
-          )}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Earnings Chart */}
+        <div className="lg:col-span-2">
+          <EarningsChart data={data.dailyRevenue || []} />
         </div>
 
         {/* Heatmap */}
-        <WeeklyHeatmap data={data.heatmap} />
+        <div>
+          <WeeklyHeatmap data={data.heatmap} />
+        </div>
+      </div>
+
+      {/* Upcoming */}
+      <div className="glass-card p-5 h-fit w-full">
+        <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-4">Upcoming</h3>
+        {data.upcoming.length === 0 ? (
+          <p className="text-sm text-muted-foreground text-center py-8">No upcoming appointments</p>
+        ) : (
+          <div className="space-y-4">
+            {data.upcoming.map((appt: any) => (
+              <AppointmentCard
+                key={appt.id}
+                {...appt}
+                stylistName={appt.stylist?.name}
+                compact
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Today's Appointments */}
-      <div>
+      <div className="w-full">
         <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-4">Today's Schedule</h3>
         {data.todayAppointments.length === 0 ? (
           <div className="glass-card p-8 text-center">

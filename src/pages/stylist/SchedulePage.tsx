@@ -25,7 +25,7 @@ export default function SchedulePage() {
 
   return (
     <div className="page-container">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:justify-between mb-6">
         <h1 className="section-title">My Schedule</h1>
         <div className="flex items-center gap-3">
           <button onClick={() => goDay(-1)} className="btn-ghost p-2">
